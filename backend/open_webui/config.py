@@ -1133,6 +1133,9 @@ OPENAI_API_BASE_URL = os.environ.get('OPENAI_API_BASE_URL', '')
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
 GEMINI_API_BASE_URL = os.environ.get('GEMINI_API_BASE_URL', '')
 
+SAHARASOLU_API_KEY = os.environ.get('SAHARASOLU_API_KEY', '')
+SAHARASOLU_API_BASE_URL = os.environ.get('SAHARASOLU_API_BASE_URL', 'https://saharasolu.com/v1')
+
 
 if OPENAI_API_BASE_URL == '':
     OPENAI_API_BASE_URL = 'https://api.openai.com/v1'
@@ -1159,6 +1162,14 @@ OPENAI_API_CONFIGS = PersistentConfig(
     'openai.api_configs',
     {},
 )
+
+# Auto-inject Saharasolu API connection when SAHARASOLU_API_KEY is set
+if SAHARASOLU_API_KEY:
+    _saharasolu_url = SAHARASOLU_API_BASE_URL.rstrip('/')
+    _existing_urls = [u.rstrip('/') for u in OPENAI_API_BASE_URLS.value]
+    if _saharasolu_url not in _existing_urls:
+        OPENAI_API_BASE_URLS.value = OPENAI_API_BASE_URLS.value + [_saharasolu_url]
+        OPENAI_API_KEYS.value = OPENAI_API_KEYS.value + [SAHARASOLU_API_KEY]
 
 # Get the actual OpenAI API key based on the base URL
 OPENAI_API_KEY = ''
